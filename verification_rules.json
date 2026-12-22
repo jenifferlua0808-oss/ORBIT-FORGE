@@ -1,0 +1,1887 @@
+{
+  "catalog_version": "1.0.0",
+  "description": "OrbitForge engineering-verification catalog. Declarative metadata for every verification check; the calculation logic lives in expert_system/verification/evaluators.py and is referenced by name. 'basis' states what kind of authority stands behind each constraint; screening criteria are internal heuristics and are never presented as authoritative requirements.",
+  "parameters": {
+    "prf_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin: keep the PRF at least 10 % inside either edge of the feasible PRF window. Not a published requirement."
+    },
+    "min_power_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on power capability over demand. Not a published requirement; project margin policy should replace it."
+    },
+    "min_energy_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on usable battery energy over burst demand. Not a published requirement."
+    },
+    "min_cycle_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on battery cycle life over mission cycles. Not a published requirement."
+    },
+    "min_thermal_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on heat-rejection capacity over dissipation. Not a published requirement."
+    },
+    "min_delta_v_margin_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on delta-v capability over requirement. Not a published requirement."
+    },
+    "min_mass_margin_fraction": {
+      "value": 0.2,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "Internal OrbitForge screening margin (limit - mass)/limit, adopted from legacy production rule RULE_SYN_005. Not a published requirement; the standards cited by that rule have not been independently checked by the verification layer."
+    },
+    "max_storage_fill_fraction": {
+      "value": 0.8,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening limit on how full on-board storage may be after one collect (headroom for housekeeping and backlog). Not a published requirement."
+    },
+    "min_downlink_margin_fraction": {
+      "value": 0.2,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening margin on daily downlink capacity over generated volume (retransmission, weather and scheduling losses are not modelled). Not a published requirement."
+    },
+    "max_pointing_loss_db": {
+      "value": 1.0,
+      "unit": "dB",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening limit on estimated two-way SAR antenna pointing loss. Not a published requirement."
+    },
+    "warn_pointing_loss_db": {
+      "value": 1.0,
+      "unit": "dB",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening limit on one-way downlink antenna pointing loss. Not a published requirement."
+    },
+    "swath_beamwidth_warning_ratio": {
+      "value": 0.8,
+      "unit": "ratio",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening ratio of swath angular extent to the 3 dB elevation beamwidth above which gain roll-off across the swath is flagged. Not a published requirement."
+    },
+    "volume_agreement_fraction": {
+      "value": 0.1,
+      "unit": "fraction",
+      "basis": "screening_criterion",
+      "justification": "Internal OrbitForge screening tolerance for agreement between a declared and a calculated daily data volume. Not a published requirement."
+    },
+    "short_lifetime_screening_years": {
+      "value": 0.25,
+      "unit": "years",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening threshold: a mission longer than this at an altitude where RULE_ORB_002 flags critically short lifetime is highlighted. OrbitForge has no atmospheric/orbit-lifetime model."
+    },
+    "sso_inclination_tolerance_deg": {
+      "value": 0.25,
+      "unit": "deg",
+      "basis": "screening_criterion",
+      "justification": "OrbitForge screening tolerance between the declared inclination and the exact circular sun-synchronous inclination."
+    },
+    "leo_upper_altitude_km": {
+      "value": 2000.0,
+      "unit": "km",
+      "basis": "sourced_constraint",
+      "justification": "Upper altitude of the LEO protected region (region A) in the IADC Space Debris Mitigation Guidelines."
+    },
+    "band_edges_ghz": {
+      "value": {
+        "VHF": [
+          0.03,
+          0.3
+        ],
+        "UHF": [
+          0.3,
+          1.0
+        ],
+        "L_Band": [
+          1.0,
+          2.0
+        ],
+        "S_Band": [
+          2.0,
+          4.0
+        ],
+        "C_Band": [
+          4.0,
+          8.0
+        ],
+        "X_Band": [
+          8.0,
+          12.0
+        ],
+        "Ku_Band": [
+          12.0,
+          18.0
+        ],
+        "K_Band": [
+          18.0,
+          27.0
+        ],
+        "Ka_Band": [
+          27.0,
+          40.0
+        ]
+      },
+      "unit": "GHz",
+      "basis": "sourced_constraint",
+      "justification": "IEEE Std 521 radar-frequency letter-band definitions, keyed by the band names used by the OrbitForge rule base. Letter bands are conventions, not frequency allocations."
+    },
+    "cds_max_mass_kg": {
+      "value": {
+        "1U": 2.0,
+        "1.5U": 3.0,
+        "2U": 4.0,
+        "3U": 6.0,
+        "6U": 12.0,
+        "12U": 24.0
+      },
+      "unit": "kg",
+      "basis": "sourced_constraint",
+      "justification": "CubeSat Design Specification Rev. 14.1 Table 1: TYPICAL maximum mass per form factor. Higher masses may be accepted mission by mission (sections 2.2.10.1-2.2.10.2)."
+    },
+    "exterior_dimensions_mm": {
+      "from_kb_facts": "struct_dim_",
+      "unit": "mm",
+      "basis": "kb_fact",
+      "justification": "Exterior envelope dimensions read from the OrbitForge knowledge-base facts struct_dim_<form factor>; they are not independently re-derived from the CDS drawings."
+    },
+    "legacy_kb_fact_mass_kg": {
+      "from_kb_facts": "struct_mass_limit_",
+      "unit": "kg",
+      "basis": "kb_fact",
+      "justification": "Legacy knowledge-base mass limits read from the facts struct_mass_limit_<form factor>; used only to audit the knowledge base against the sourced CDS table."
+    }
+  },
+  "checks": [
+    {
+      "id": "VER-CFG-001",
+      "evaluator": "input_validation",
+      "title": "Input validation",
+      "subsystem": "CFG",
+      "category": "Input integrity",
+      "requirement": "Every supplied parameter must be a finite number/enum of the right type and inside its plausibility range.",
+      "expected_condition": "No supplied input fails type, finiteness or plausibility-range validation.",
+      "basis": "consistency_check",
+      "severity": "HIGH",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": null,
+      "couples": [
+        "CFG"
+      ],
+      "sar_aspect": null,
+      "notes": "Plausibility ranges catch unit mistakes and typos (e.g. GHz entered as Hz). They are not engineering requirements."
+    },
+    {
+      "id": "VER-CFG-002",
+      "evaluator": "input_consistency",
+      "title": "Declared inputs do not contradict each other",
+      "subsystem": "CFG",
+      "category": "Input integrity",
+      "requirement": "Declared inputs that describe the same physical quantity or configuration must not contradict each other.",
+      "expected_condition": "No contradiction between declared inputs (imaging time vs orbit period, sampling rate vs bandwidth, peak vs average power, propellant vs propulsion flag).",
+      "basis": "consistency_check",
+      "severity": "HIGH",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "CFG",
+        "EPS",
+        "SAR",
+        "PRP"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-MSN-001",
+      "evaluator": "form_factor_vs_minimum",
+      "title": "Form factor vs rule-base minimum for the payload",
+      "subsystem": "MSN",
+      "category": "Configuration vs rule conclusion",
+      "requirement": "The selected form factor must not be smaller than the minimum form factor concluded by the production rule base for the payload.",
+      "expected_condition": "selected form factor >= min_form_factor",
+      "basis": "rule_derived",
+      "severity": "HIGH",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [
+        "RULE_STR_001",
+        "RULE_STR_002",
+        "RULE_STR_003",
+        "RULE_STR_004",
+        "RULE_STR_005",
+        "RULE_STR_006"
+      ],
+      "related_facts": [
+        "form_factor",
+        "min_form_factor"
+      ],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "MSN",
+        "CFG",
+        "SAR"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": "The minimum comes from OrbitForge production rules, not from a published requirement."
+    },
+    {
+      "id": "VER-MSN-002",
+      "evaluator": "sar_completeness",
+      "title": "SAR core input set is complete",
+      "subsystem": "MSN",
+      "category": "Completeness",
+      "requirement": "A SAR feasibility assessment needs the core SAR waveform, geometry, power and data parameters to be declared.",
+      "expected_condition": "All core SAR parameters declared.",
+      "basis": "consistency_check",
+      "severity": "MEDIUM",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": null,
+      "couples": [
+        "MSN",
+        "SAR"
+      ],
+      "sar_aspect": "payload_requirements",
+      "notes": "Completeness of the input set only. It says nothing about whether the configuration is feasible."
+    },
+    {
+      "id": "VER-MSN-003",
+      "evaluator": "mission_payload_consistency",
+      "title": "Mission type consistent with payload",
+      "subsystem": "MSN",
+      "category": "Mission architecture",
+      "requirement": "The declared mission type and payload type must describe the same mission (SAR imaging <-> SAR payload).",
+      "expected_condition": "mission_type == 'sar_imaging' if and only if payload_type is the SAR payload.",
+      "basis": "consistency_check",
+      "severity": "LOW",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [
+        "mission_type",
+        "payload_type"
+      ],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "MSN",
+        "SAR"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-MSN-004",
+      "evaluator": "rule_feasibility_screen",
+      "title": "Production-rule configuration feasibility screen",
+      "subsystem": "MSN",
+      "category": "Configuration vs rule conclusion",
+      "requirement": "The production rule base must not conclude that the declared configuration is infeasible (over-constrained power for the form factor, form factor too small for the payload, or no orbit-insertion capability).",
+      "expected_condition": "no 'infeasible_*' configuration_feasibility conclusion from the production rules",
+      "basis": "rule_derived",
+      "severity": "HIGH",
+      "constraint_group": "Configuration",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [
+        "RULE_SYN_001",
+        "RULE_SYN_007",
+        "RULE_SYN_008",
+        "RULE_SYN_009",
+        "RULE_SYN_010",
+        "RULE_PRP_005",
+        "RULE_SYN_011"
+      ],
+      "related_facts": [
+        "configuration_feasibility",
+        "recommended_redesign",
+        "mission_hazard_level"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "MSN",
+        "CFG",
+        "EPS",
+        "PRP"
+      ],
+      "sar_aspect": null,
+      "notes": "Surfaces the expert engine's own system-validation conclusion so that the two layers cannot disagree silently. The conclusions are OrbitForge production-rule screens, not published requirements; a form-factor conclusion shares its root cause with VER-MSN-001."
+    },
+    {
+      "id": "VER-SAR-001",
+      "evaluator": "sar_look_geometry",
+      "title": "SAR look-angle geometry intersects the Earth",
+      "subsystem": "SAR",
+      "category": "Orbit and look geometry",
+      "requirement": "The off-nadir look angle must intersect the Earth surface from the declared orbit altitude.",
+      "expected_condition": "look angle < limb look angle asin(R/(R+h))",
+      "basis": "physics_relation",
+      "severity": "CRITICAL",
+      "constraint_group": "Orbit",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "ORB"
+      ],
+      "sar_aspect": "payload_requirements",
+      "notes": ""
+    },
+    {
+      "id": "VER-SAR-002",
+      "evaluator": "sar_range_resolution",
+      "title": "Ground-range resolution requirement vs signal bandwidth",
+      "subsystem": "SAR",
+      "category": "Resolution",
+      "requirement": "The theoretical ground-range resolution c/(2 B sin(incidence)) must meet the declared ground-range resolution requirement.",
+      "expected_condition": "c/(2 B sin(theta_inc)) <= required ground-range resolution",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Communications",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "SAR",
+        "MSN"
+      ],
+      "sar_aspect": "payload_requirements",
+      "notes": ""
+    },
+    {
+      "id": "VER-SAR-003",
+      "evaluator": "sar_azimuth_resolution",
+      "title": "Azimuth resolution requirement vs antenna length",
+      "subsystem": "SAR",
+      "category": "Resolution",
+      "requirement": "The best-case stripmap azimuth resolution L/2 must meet the declared azimuth resolution requirement.",
+      "expected_condition": "L_antenna / 2 <= required azimuth resolution",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Communications",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "SAR",
+        "MSN"
+      ],
+      "sar_aspect": "payload_requirements",
+      "notes": ""
+    },
+    {
+      "id": "VER-SAR-004",
+      "evaluator": "sar_prf_window",
+      "title": "PRF inside the feasible window",
+      "subsystem": "SAR",
+      "category": "Waveform timing",
+      "requirement": "The PRF must be at least the azimuth Doppler bandwidth (~2 V_eff / L) and at most the reciprocal of the swath echo window plus pulse length.",
+      "expected_condition": "PRF_min <= PRF <= PRF_max",
+      "basis": "physics_relation",
+      "severity": "CRITICAL",
+      "constraint_group": "Communications",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "prf_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "ANT"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": ""
+    },
+    {
+      "id": "VER-SAR-005",
+      "evaluator": "sar_duty_energy",
+      "title": "Radiated RF energy consistent with DC power",
+      "subsystem": "SAR",
+      "category": "Energy conservation",
+      "requirement": "Average radiated RF power (peak power x duty cycle) must be below the DC power drawn while imaging, and the duty cycle must be below 1.",
+      "expected_condition": "P_rf_avg < P_dc,imaging and duty < 1",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Power",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": null,
+      "couples": [
+        "SAR"
+      ],
+      "sar_aspect": "power",
+      "notes": ""
+    },
+    {
+      "id": "VER-SAR-006",
+      "evaluator": "sar_data_rate",
+      "title": "Raw SAR data rate vs payload interface",
+      "subsystem": "SAR",
+      "category": "Data rate",
+      "requirement": "The raw data rate PRF x samples x 2 x bits must not exceed the declared payload-to-storage interface rate, and sampling must satisfy fs >= bandwidth.",
+      "expected_condition": "raw rate <= payload_interface_max_rate_mbps and fs >= B",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Data handling",
+      "reference": "Standard stripmap-SAR relations, e.g. Curlander & McDonough, 'Synthetic Aperture Radar: Systems and Signal Processing' (Wiley, 1991)",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "DAT"
+      ],
+      "sar_aspect": "data_downlink",
+      "notes": ""
+    },
+    {
+      "id": "VER-ANT-001",
+      "evaluator": "sar_elevation_beam",
+      "title": "Swath inside the SAR elevation beam",
+      "subsystem": "ANT",
+      "category": "Antenna beam coverage",
+      "requirement": "The swath's angular extent in elevation should lie inside the 3 dB elevation beamwidth of the SAR antenna.",
+      "expected_condition": "swath elevation extent <= warning ratio x 3 dB beamwidth",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Communications",
+      "reference": "Standard aperture-antenna relations, e.g. Balanis, 'Antenna Theory: Analysis and Design'",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "swath_beamwidth_warning_ratio"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "ANT",
+        "ORB"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": ""
+    },
+    {
+      "id": "VER-ANT-002",
+      "evaluator": "sar_pointing_loss",
+      "title": "SAR antenna pointing loss from ADCS accuracy",
+      "subsystem": "ANT",
+      "category": "Pointing",
+      "requirement": "The estimated two-way gain loss caused by ADCS pointing error on the narrowest SAR beam axis should be below the screening limit.",
+      "expected_condition": "2-way pointing loss <= max_pointing_loss_db",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Attitude & pointing",
+      "reference": "Standard aperture-antenna relations, e.g. Balanis, 'Antenna Theory: Analysis and Design'",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "max_pointing_loss_db"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "SAR",
+        "ADC",
+        "ANT"
+      ],
+      "sar_aspect": "pointing_attitude",
+      "notes": ""
+    },
+    {
+      "id": "VER-ANT-003",
+      "evaluator": "downlink_pointing_loss",
+      "title": "Downlink antenna pointing loss from ADCS accuracy",
+      "subsystem": "ANT",
+      "category": "Pointing",
+      "requirement": "The estimated gain loss caused by ADCS pointing error on the downlink antenna should be below the screening limit.",
+      "expected_condition": "pointing loss <= warn_pointing_loss_db",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Attitude & pointing",
+      "reference": "Standard aperture-antenna relations, e.g. Balanis, 'Antenna Theory: Analysis and Design'",
+      "applies_when": [],
+      "params": [
+        "warn_pointing_loss_db"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "COM",
+        "ADC",
+        "ANT"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-COM-001",
+      "evaluator": "downlink_band_consistency",
+      "title": "Downlink frequency consistent with architecture band",
+      "subsystem": "COM",
+      "category": "RF architecture",
+      "requirement": "The declared downlink carrier frequency must lie inside the letter band selected by the rule base.",
+      "expected_condition": "declared frequency inside the band definition",
+      "basis": "consistency_check",
+      "severity": "MEDIUM",
+      "constraint_group": "Communications",
+      "reference": "IEEE Std 521, Standard Letter Designations for Radar-Frequency Bands",
+      "applies_when": [],
+      "params": [
+        "band_edges_ghz"
+      ],
+      "related_rules": [
+        "RULE_COM_001",
+        "RULE_COM_002",
+        "RULE_COM_003",
+        "RULE_COM_004",
+        "RULE_SYN_002"
+      ],
+      "related_facts": [
+        "recommended_comm_downlink_band",
+        "downlink_frequency_ghz"
+      ],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "COM",
+        "ANT"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-COM-002",
+      "evaluator": "sar_downlink_coexistence",
+      "title": "SAR band vs downlink frequency coexistence",
+      "subsystem": "COM",
+      "category": "RF architecture",
+      "requirement": "The downlink carrier must not fall inside the SAR occupied band; same letter band operation requires a frequency plan.",
+      "expected_condition": "downlink frequency outside [f0 - B/2, f0 + B/2] and in a different letter band",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Communications",
+      "reference": "IEEE Std 521, Standard Letter Designations for Radar-Frequency Bands",
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "band_edges_ghz"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "COM",
+        "REG"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": ""
+    },
+    {
+      "id": "VER-ADC-001",
+      "evaluator": "pointing_capability",
+      "title": "ADCS pointing capability vs requirement",
+      "subsystem": "ADC",
+      "category": "Pointing",
+      "requirement": "The declared ADCS pointing capability (3-sigma) must be at least as good as the pointing accuracy requirement.",
+      "expected_condition": "capability <= requirement",
+      "basis": "user_requirement",
+      "severity": "HIGH",
+      "constraint_group": "Attitude & pointing",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [
+        "pointing_accuracy_requirement_deg",
+        "adcs_pointing_capability_deg"
+      ],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "ADC",
+        "MSN"
+      ],
+      "sar_aspect": "pointing_attitude",
+      "notes": ""
+    },
+    {
+      "id": "VER-ADC-002",
+      "evaluator": "roll_vs_look_angle",
+      "title": "ADCS roll range vs SAR look angle",
+      "subsystem": "ADC",
+      "category": "Attitude manoeuvre",
+      "requirement": "A body-fixed side-looking SAR antenna needs spacecraft roll at least equal to the look angle.",
+      "expected_condition": "adcs_max_roll_angle_deg >= sar_look_angle_deg (body-fixed antenna)",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Attitude & pointing",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "ADC",
+        "SAR",
+        "ANT"
+      ],
+      "sar_aspect": "pointing_attitude",
+      "notes": ""
+    },
+    {
+      "id": "VER-EPS-001",
+      "evaluator": "eps_energy_balance",
+      "title": "Beginning-of-life orbit-average energy balance",
+      "subsystem": "EPS",
+      "category": "Energy balance",
+      "requirement": "Orbit-average solar generation must cover orbit-average demand plus battery round-trip losses through eclipse.",
+      "expected_condition": "P_gen,BOL >= P_avg x (1 - f_e + f_e/eta_rt)",
+      "basis": "physics_relation",
+      "severity": "CRITICAL",
+      "constraint_group": "Power",
+      "reference": "Wertz, Everett & Puschell (eds.), 'Space Mission Engineering: The New SMAD' (Microcosm Press, 2011)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_power_margin_fraction"
+      ],
+      "related_rules": [
+        "RULE_PWR_003",
+        "RULE_ORB_007"
+      ],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "EPS",
+        "ORB"
+      ],
+      "sar_aspect": "power",
+      "notes": ""
+    },
+    {
+      "id": "VER-EPS-002",
+      "evaluator": "eps_peak_vs_battery",
+      "title": "Peak power demand vs battery discharge capability",
+      "subsystem": "EPS",
+      "category": "Peak power",
+      "requirement": "Battery maximum discharge power must exceed the peak load (worst case: peak load in eclipse).",
+      "expected_condition": "P_batt,max >= P_peak",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Power",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_power_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [
+        "peak_power_requirement_w"
+      ],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "EPS"
+      ],
+      "sar_aspect": "power",
+      "notes": ""
+    },
+    {
+      "id": "VER-EPS-003",
+      "evaluator": "eps_burst_energy",
+      "title": "Worst-case eclipse imaging energy vs usable battery energy",
+      "subsystem": "EPS",
+      "category": "Energy storage",
+      "requirement": "Usable battery energy (capacity x allowed DoD) must cover the eclipse discharge including the longest SAR collect.",
+      "expected_condition": "capacity x DoD >= eclipse discharge energy",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Power",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_energy_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "EPS",
+        "ORB"
+      ],
+      "sar_aspect": "power",
+      "notes": ""
+    },
+    {
+      "id": "VER-EPS-004",
+      "evaluator": "battery_vs_rule_minimum",
+      "title": "Battery capacity vs rule-base minimum",
+      "subsystem": "EPS",
+      "category": "Cross-check against rule base",
+      "requirement": "Installed battery capacity should be at least the minimum estimated by the production rule base.",
+      "expected_condition": "battery_capacity_wh >= min_battery_capacity_wh",
+      "basis": "rule_derived",
+      "severity": "LOW",
+      "constraint_group": "Power",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [
+        "RULE_PWR_003"
+      ],
+      "related_facts": [
+        "min_battery_capacity_wh"
+      ],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "EPS",
+        "CFG"
+      ],
+      "sar_aspect": null,
+      "notes": "The rule-base value is a first-order estimate from legacy whole-spacecraft average power."
+    },
+    {
+      "id": "VER-LIF-001",
+      "evaluator": "decay_vs_lifetime",
+      "title": "Orbit decay risk vs mission duration",
+      "subsystem": "LIF",
+      "category": "Orbit lifetime",
+      "requirement": "Where the rule base flags critically short orbital lifetime, the mission duration must be reconciled with an orbit-lifetime analysis.",
+      "expected_condition": "no decay-risk flag, or an independent lifetime analysis supporting the mission duration",
+      "basis": "screening_criterion",
+      "severity": "HIGH",
+      "constraint_group": "Orbit",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "short_lifetime_screening_years"
+      ],
+      "related_rules": [
+        "RULE_ORB_002"
+      ],
+      "related_facts": [
+        "orbital_decay_risk"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "ORB",
+        "PRP",
+        "LIF"
+      ],
+      "sar_aspect": null,
+      "notes": "OrbitForge has no atmospheric density or orbit-propagation model; this check can only escalate the rule-base flag."
+    },
+    {
+      "id": "VER-LIF-002",
+      "evaluator": "eps_eol_energy_balance",
+      "title": "End-of-life energy balance after array degradation",
+      "subsystem": "LIF",
+      "category": "Degradation",
+      "requirement": "Generation degraded by the declared annual degradation over the mission duration must still cover demand.",
+      "expected_condition": "P_gen,EOL >= P_avg x (1 - f_e + f_e/eta_rt)",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Power",
+      "reference": "Wertz, Everett & Puschell (eds.), 'Space Mission Engineering: The New SMAD' (Microcosm Press, 2011)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_power_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "EPS",
+        "LIF"
+      ],
+      "sar_aspect": "power",
+      "notes": ""
+    },
+    {
+      "id": "VER-LIF-003",
+      "evaluator": "battery_cycle_life",
+      "title": "Battery cycle life vs mission cycles",
+      "subsystem": "LIF",
+      "category": "Degradation",
+      "requirement": "The declared battery cycle life (at the design depth of discharge) must exceed the number of orbit cycles in the mission.",
+      "expected_condition": "cycle_life >= orbits per day x mission days",
+      "basis": "physics_relation",
+      "severity": "MEDIUM",
+      "constraint_group": "Power",
+      "reference": "Wertz, Everett & Puschell (eds.), 'Space Mission Engineering: The New SMAD' (Microcosm Press, 2011)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_cycle_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "EPS",
+        "ORB",
+        "LIF"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-THM-001",
+      "evaluator": "thermal_burst_bound",
+      "title": "Imaging burst temperature-rise bound",
+      "subsystem": "THM",
+      "category": "Transient thermal",
+      "requirement": "The adiabatic temperature-rise bound for the longest collect must not exceed the payload's allowable temperature rise.",
+      "expected_condition": "Q x t / C <= allowable temperature rise",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Thermal",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "THM"
+      ],
+      "sar_aspect": "thermal",
+      "notes": "The bound ignores heat rejection, so exceeding it is a WARNING (detailed transient analysis needed), never a FAIL."
+    },
+    {
+      "id": "VER-THM-002",
+      "evaluator": "thermal_orbit_average",
+      "title": "Orbit-average dissipation vs heat-rejection capacity",
+      "subsystem": "THM",
+      "category": "Steady-state thermal",
+      "requirement": "The declared heat-rejection capacity must exceed the orbit-average dissipated power.",
+      "expected_condition": "rejection capacity >= orbit-average dissipation",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Thermal",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_thermal_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "EPS",
+        "THM",
+        "SAR"
+      ],
+      "sar_aspect": "thermal",
+      "notes": ""
+    },
+    {
+      "id": "VER-PRP-001",
+      "evaluator": "propulsion_consistency",
+      "title": "Propulsion presence vs delta-v requirement",
+      "subsystem": "PRP",
+      "category": "Propulsion architecture",
+      "requirement": "A configuration that needs propulsive delta-v (declared, or for disposal without a drag sail) must carry a propulsion system.",
+      "expected_condition": "propulsion present whenever propulsive delta-v is required",
+      "basis": "consistency_check",
+      "severity": "HIGH",
+      "constraint_group": "Propulsion",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [
+        "RULE_ORB_010",
+        "RULE_ORB_013"
+      ],
+      "related_facts": [
+        "required_deorbit_delta_v_ms"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "PRP",
+        "ORB",
+        "EOL"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-PRP-002",
+      "evaluator": "delta_v_capability",
+      "title": "Ideal delta-v capability vs requirement",
+      "subsystem": "PRP",
+      "category": "Delta-v budget",
+      "requirement": "Ideal rocket-equation delta-v of the declared propulsion system must meet the delta-v requirement.",
+      "expected_condition": "dV_capability >= dV_required",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Propulsion",
+      "reference": "Wertz, Everett & Puschell (eds.), 'Space Mission Engineering: The New SMAD' (Microcosm Press, 2011)",
+      "applies_when": [],
+      "params": [
+        "min_delta_v_margin_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "PRP",
+        "MAS"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-ORB-001",
+      "evaluator": "sso_inclination",
+      "title": "Sun-synchronous inclination vs altitude",
+      "subsystem": "ORB",
+      "category": "Orbit selection",
+      "requirement": "A sun-synchronous orbit requires the J2 nodal precession to equal the Sun's mean motion, fixing inclination as a function of altitude.",
+      "expected_condition": "|declared inclination - required SSO inclination| <= tolerance",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Orbit",
+      "reference": "Vallado, 'Fundamentals of Astrodynamics and Applications' (J2 secular nodal precession)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "==",
+          "value": "sso"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "sso_inclination_tolerance_deg"
+      ],
+      "related_rules": [
+        "RULE_ORB_007"
+      ],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "ORB",
+        "MSN"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-ORB-002",
+      "evaluator": "pass_geometry",
+      "title": "Claimed ground contact per pass vs geometric maximum",
+      "subsystem": "ORB",
+      "category": "Ground contact geometry",
+      "requirement": "The claimed minutes per pass must not exceed the longest geometrically possible overhead pass above the elevation mask.",
+      "expected_condition": "contact minutes / passes <= maximum overhead pass duration",
+      "basis": "physics_relation",
+      "severity": "LOW",
+      "constraint_group": "Orbit",
+      "reference": "Wertz, Everett & Puschell (eds.), 'Space Mission Engineering: The New SMAD' (Microcosm Press, 2011)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "ORB",
+        "COM"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-ORB-003",
+      "evaluator": "orbit_regime_consistency",
+      "title": "Orbit regime vs declared altitude",
+      "subsystem": "ORB",
+      "category": "Orbit selection",
+      "requirement": "An Earth-orbit regime of LEO/SSO/equatorial should have an altitude inside the LEO region (up to 2000 km).",
+      "expected_condition": "altitude <= 2000 km",
+      "basis": "sourced_constraint",
+      "severity": "LOW",
+      "constraint_group": "Orbit",
+      "reference": "IADC Space Debris Mitigation Guidelines (IADC-02-01), protected region A (LEO, up to 2000 km altitude)",
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "in",
+          "value": [
+            "sso",
+            "leo",
+            "equatorial"
+          ]
+        }
+      ],
+      "params": [
+        "leo_upper_altitude_km"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "ORB",
+        "MSN"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-LDP-001",
+      "evaluator": "stowed_envelope_fit",
+      "title": "Stowed SAR antenna fits the form-factor envelope",
+      "subsystem": "LDP",
+      "category": "Launch envelope",
+      "requirement": "The stowed SAR antenna dimensions (or its in-orbit dimensions if non-deployable) must fit inside the exterior envelope of the form factor.",
+      "expected_condition": "sorted antenna dimensions <= sorted exterior envelope dimensions",
+      "basis": "physics_relation",
+      "severity": "CRITICAL",
+      "constraint_group": "Deployment",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "exterior_dimensions_mm"
+      ],
+      "related_rules": [],
+      "related_facts": [
+        "form_factor"
+      ],
+      "consistency_class": "subsystem_compatibility",
+      "couples": [
+        "SAR",
+        "LDP",
+        "CFG"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": "Necessary geometric condition only: usable internal volume, rails and dispenser clearances are not modelled."
+    },
+    {
+      "id": "VER-MAS-001",
+      "evaluator": "cds_mass_limit",
+      "title": "Total launch mass vs CDS / dispenser limit",
+      "subsystem": "MAS",
+      "category": "Mass budget",
+      "requirement": "Total launch mass (dry + propellant) should not exceed the CDS Rev. 14.1 typical maximum for the form factor, or the dispenser limit if the launch provider declares one.",
+      "expected_condition": "wet mass <= dispenser limit (if declared) else CDS Table 1 typical maximum",
+      "basis": "sourced_constraint",
+      "severity": "HIGH",
+      "constraint_group": "Mass",
+      "reference": "CubeSat Design Specification (CDS) Rev. 14.1, Cal Poly CubeSat Program, 2022-02-09, Section 2.2.10 and Table 1 (typical maximum mass per form factor)",
+      "applies_when": [],
+      "params": [
+        "cds_max_mass_kg"
+      ],
+      "related_rules": [],
+      "related_facts": [
+        "max_satellite_mass_kg"
+      ],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "MAS",
+        "LDP"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-MAS-002",
+      "evaluator": "mass_margin",
+      "title": "Mass margin to limit",
+      "subsystem": "MAS",
+      "category": "Mass budget",
+      "requirement": "Mass margin (limit - mass)/limit should meet the screening margin to absorb mass growth.",
+      "expected_condition": "(limit - mass)/limit >= min_mass_margin_fraction",
+      "basis": "screening_criterion",
+      "severity": "MEDIUM",
+      "constraint_group": "Mass",
+      "reference": null,
+      "applies_when": [],
+      "params": [
+        "min_mass_margin_fraction",
+        "cds_max_mass_kg"
+      ],
+      "related_rules": [
+        "RULE_SYN_005"
+      ],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "MAS",
+        "LDP"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-MAS-003",
+      "evaluator": "payload_mass_consistency",
+      "title": "Payload mass vs spacecraft mass budget",
+      "subsystem": "MAS",
+      "category": "Mass budget",
+      "requirement": "Payload mass must be below total dry mass and should not exceed the rule-base payload allocation for the form factor.",
+      "expected_condition": "payload mass < dry mass; payload mass <= rule-base budget",
+      "basis": "consistency_check",
+      "severity": "HIGH",
+      "constraint_group": "Mass",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [
+        "RULE_STR_007",
+        "RULE_STR_008",
+        "RULE_STR_009",
+        "RULE_STR_010",
+        "RULE_STR_011"
+      ],
+      "related_facts": [
+        "payload_mass_budget_kg"
+      ],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "MAS"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-MAS-004",
+      "evaluator": "mass_kb_audit",
+      "title": "Legacy knowledge-base mass limits vs CDS Rev. 14.1",
+      "subsystem": "MAS",
+      "category": "Knowledge-base audit",
+      "requirement": "Legacy OrbitForge mass limits should agree with the sourced CDS Rev. 14.1 Table 1 values.",
+      "expected_condition": "legacy KB / rule mass limits == CDS Table 1",
+      "basis": "sourced_constraint",
+      "severity": "LOW",
+      "constraint_group": "Mass",
+      "reference": "CubeSat Design Specification (CDS) Rev. 14.1, Cal Poly CubeSat Program, 2022-02-09, Section 2.2.10 and Table 1 (typical maximum mass per form factor)",
+      "applies_when": [],
+      "params": [
+        "cds_max_mass_kg",
+        "legacy_kb_fact_mass_kg"
+      ],
+      "related_rules": [
+        "RULE_STR_007",
+        "RULE_STR_008",
+        "RULE_STR_009",
+        "RULE_STR_010",
+        "RULE_STR_011"
+      ],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "MAS",
+        "CFG"
+      ],
+      "sar_aspect": null,
+      "notes": "Reports a data-quality finding about the legacy knowledge base; the legacy values are left unchanged."
+    },
+    {
+      "id": "VER-DAT-001",
+      "evaluator": "collect_vs_storage",
+      "title": "Single-collect data volume vs on-board storage",
+      "subsystem": "DAT",
+      "category": "Storage",
+      "requirement": "The data volume of the longest collect must fit in on-board storage with headroom.",
+      "expected_condition": "collect volume <= max_storage_fill_fraction x storage",
+      "basis": "screening_criterion",
+      "severity": "HIGH",
+      "constraint_group": "Data handling",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "max_storage_fill_fraction"
+      ],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "DAT"
+      ],
+      "sar_aspect": "data_downlink",
+      "notes": ""
+    },
+    {
+      "id": "VER-DAT-002",
+      "evaluator": "daily_volume_vs_downlink",
+      "title": "Daily data volume vs downlink capacity",
+      "subsystem": "DAT",
+      "category": "Downlink",
+      "requirement": "Net daily downlink capacity (rate x contact time) must exceed the daily generated data volume.",
+      "expected_condition": "capacity >= volume x (1 + min_downlink_margin_fraction)",
+      "basis": "physics_relation",
+      "severity": "HIGH",
+      "constraint_group": "Data handling",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "min_downlink_margin_fraction"
+      ],
+      "related_rules": [
+        "RULE_COM_001",
+        "RULE_SYN_002",
+        "RULE_PL_004"
+      ],
+      "related_facts": [],
+      "consistency_class": "resource_budget",
+      "couples": [
+        "SAR",
+        "DAT",
+        "COM",
+        "ORB"
+      ],
+      "sar_aspect": "data_downlink",
+      "notes": ""
+    },
+    {
+      "id": "VER-DAT-003",
+      "evaluator": "declared_vs_calculated_volume",
+      "title": "Declared vs calculated daily data volume",
+      "subsystem": "DAT",
+      "category": "Data budget consistency",
+      "requirement": "A declared daily data volume should agree with the volume calculated from the SAR waveform and imaging timeline.",
+      "expected_condition": "|declared / calculated - 1| <= volume_agreement_fraction",
+      "basis": "consistency_check",
+      "severity": "LOW",
+      "constraint_group": "Data handling",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [
+        "volume_agreement_fraction"
+      ],
+      "related_rules": [
+        "RULE_PL_004"
+      ],
+      "related_facts": [],
+      "consistency_class": "requirement_conflict",
+      "couples": [
+        "SAR",
+        "DAT"
+      ],
+      "sar_aspect": "data_downlink",
+      "notes": ""
+    },
+    {
+      "id": "VER-REG-001",
+      "evaluator": "spectrum_status",
+      "title": "Spectrum authorisation status",
+      "subsystem": "REG",
+      "category": "Spectrum",
+      "requirement": "Radio authorisation (and ITU coordination where applicable) is a prerequisite to launch.",
+      "expected_condition": "frequency_authorization_status == 'granted'",
+      "basis": "user_requirement",
+      "severity": "HIGH",
+      "constraint_group": "Communications",
+      "reference": null,
+      "applies_when": [],
+      "params": [],
+      "related_rules": [
+        "RULE_REG_002",
+        "RULE_REG_003"
+      ],
+      "related_facts": [
+        "spectrum_licensing_path"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "REG",
+        "COM"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    },
+    {
+      "id": "VER-REG-002",
+      "evaluator": "allocation_not_modelled",
+      "title": "SAR band vs frequency allocations (NOT MODELLED)",
+      "subsystem": "REG",
+      "category": "Spectrum",
+      "requirement": "The SAR occupied band and bandwidth must be consistent with ITU Radio Regulations and national frequency allocations.",
+      "expected_condition": "allocation compliance established by the regulator",
+      "basis": "user_requirement",
+      "severity": "HIGH",
+      "constraint_group": "Communications",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "payload_type",
+          "op": "==",
+          "value": "synthetic_aperture_radar_sar"
+        },
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [],
+      "related_facts": [],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "REG",
+        "SAR",
+        "COM"
+      ],
+      "sar_aspect": "payload_compatibility",
+      "notes": "Deliberately always NOT EVALUATED: OrbitForge contains no frequency-allocation table."
+    },
+    {
+      "id": "VER-EOL-001",
+      "evaluator": "fcc_disposal",
+      "title": "Post-mission disposal (5-year expectation)",
+      "subsystem": "EOL",
+      "category": "Disposal",
+      "requirement": "The rule base must conclude that post-mission disposal within 5 years is achievable (natural decay, drag sail or propulsive deorbit).",
+      "expected_condition": "deorbit_regulation_compliant == True",
+      "basis": "rule_derived",
+      "severity": "HIGH",
+      "constraint_group": "Regulatory & end of life",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [
+        "RULE_ORB_001",
+        "RULE_ORB_011",
+        "RULE_ORB_012",
+        "RULE_ORB_013"
+      ],
+      "related_facts": [
+        "deorbit_regulation_compliant"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "EOL",
+        "ORB",
+        "PRP"
+      ],
+      "sar_aspect": null,
+      "notes": "Rule-based screening only: not an orbit-lifetime or casualty-risk analysis; the regulator's own showings are required."
+    },
+    {
+      "id": "VER-EOL-002",
+      "evaluator": "nasa_25_year",
+      "title": "25-year orbital-lifetime guideline",
+      "subsystem": "EOL",
+      "category": "Disposal",
+      "requirement": "The rule base must not flag a 25-year guideline violation.",
+      "expected_condition": "nasa_25_year_guideline_violated is not True",
+      "basis": "rule_derived",
+      "severity": "MEDIUM",
+      "constraint_group": "Regulatory & end of life",
+      "reference": null,
+      "applies_when": [
+        {
+          "fact": "orbit_type",
+          "op": "not_in",
+          "value": [
+            "lunar_orbit",
+            "interplanetary"
+          ],
+          "missing_ok": true
+        }
+      ],
+      "params": [],
+      "related_rules": [
+        "RULE_REG_006"
+      ],
+      "related_facts": [
+        "nasa_25_year_guideline_violated"
+      ],
+      "consistency_class": "cross_dependency",
+      "couples": [
+        "EOL",
+        "ORB",
+        "PRP"
+      ],
+      "sar_aspect": null,
+      "notes": ""
+    }
+  ],
+  "not_modelled": [
+    {
+      "subsystem": "MSN",
+      "item": "Derivation of mission requirements from objectives (revisit time, coverage, ground-resolution needs); cost and schedule."
+    },
+    {
+      "subsystem": "CFG",
+      "item": "Validation of physical units beyond the plausibility ranges in the input schema; OrbitForge cannot detect a self-consistent but wrong unit choice."
+    },
+    {
+      "subsystem": "SAR",
+      "item": "Radiometric performance: radar-equation SNR, NESZ and sensitivity versus target backscatter."
+    },
+    {
+      "subsystem": "SAR",
+      "item": "Range and azimuth ambiguity-to-signal ratios, nadir-echo interference and PRF-hopping schemes."
+    },
+    {
+      "subsystem": "SAR",
+      "item": "Imaging modes other than stripmap (spotlight, ScanSAR, TOPS): the azimuth-resolution and PRF models are stripmap only."
+    },
+    {
+      "subsystem": "SAR",
+      "item": "Image formation and calibration: range-cell migration, Doppler-centroid estimation (attitude knowledge), processing losses and weighting."
+    },
+    {
+      "subsystem": "EPS",
+      "item": "Array sizing from geometry, sun angle and cell temperature; regulator efficiency, bus-voltage sag and battery temperature derating. The energy balance is an orbit-average uniform-load model that takes the declared generation as given."
+    },
+    {
+      "subsystem": "THM",
+      "item": "Transient or nodal thermal network analysis, hot/cold cases and component-level temperature limits; only an adiabatic burst bound and an orbit-average balance are computed."
+    },
+    {
+      "subsystem": "COM",
+      "item": "RF link budget (EIRP, G/T, path loss, modulation and coding margin), atmospheric loss and ground-network scheduling."
+    },
+    {
+      "subsystem": "ANT",
+      "item": "Actual antenna pattern, aperture taper and side-lobes, deployed-structure flatness and pointing accuracy of the deployment mechanism."
+    },
+    {
+      "subsystem": "ADC",
+      "item": "Attitude knowledge, jitter, slew rate and settling time, momentum-wheel sizing and disturbance torques."
+    },
+    {
+      "subsystem": "PRP",
+      "item": "Finite-burn and steering losses, thrust and power limits, propellant residuals and drag make-up delta-v (OrbitForge has no atmospheric-density model)."
+    },
+    {
+      "subsystem": "ORB",
+      "item": "Orbit propagation and orbit-lifetime estimation, perturbations other than J2, eccentric orbits, and non-Earth orbits (lunar and interplanetary configurations are excluded from the Earth-orbit checks)."
+    },
+    {
+      "subsystem": "LDP",
+      "item": "Launch loads (random vibration, shock), dispenser/deployer interface and clearances, separation dynamics, centre-of-gravity and inertia limits, and deployment-mechanism reliability. Only the stowed-antenna envelope and the mass limit are checked."
+    },
+    {
+      "subsystem": "MAS",
+      "item": "Bottom-up mass budget, maturity-based mass-growth allowance, centre of gravity and moments of inertia."
+    },
+    {
+      "subsystem": "DAT",
+      "item": "Contact scheduling and latency, file-system and protocol overhead, compression, and storage backlog accumulated over several orbits. Only single-collect fill and the daily average are checked."
+    },
+    {
+      "subsystem": "LIF",
+      "item": "Reliability and failure-rate prediction, total-ionising-dose and thermal-cycling degradation (solar degradation is the declared annual percentage only)."
+    },
+    {
+      "subsystem": "EOL",
+      "item": "Orbit-lifetime computation for disposal compliance, casualty-risk (debris assessment) calculation and passivation design. Disposal conclusions are those of the production rules."
+    },
+    {
+      "subsystem": "REG",
+      "item": "Frequency-allocation tables, ITU filing and coordination, power-flux-density and out-of-band emission limits, and national licensing including any remote-sensing licence."
+    }
+  ]
+}
